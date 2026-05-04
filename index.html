@@ -1,0 +1,2134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Mastering Next.js — A Beginner's Tutorial Deck</title>
+<meta name="description" content="A 24-slide tutorial deck for learning Next.js 16 from scratch — App Router, Server Components, Cache Components, Server Actions, deployment, and a 4-week roadmap." />
+<meta name="theme-color" content="#000000" />
+
+<!-- Open Graph -->
+<meta property="og:title" content="Mastering Next.js — A Beginner's Tutorial Deck" />
+<meta property="og:description" content="From React developer to Next.js shipper — a 24-slide tutorial deck." />
+<meta property="og:type" content="website" />
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- (Syntax highlighting is built-in below — no CDN needed) -->
+
+<style>
+  /* ==========================================================
+     Tokens — Next.js black/white system with electric blue accent
+     ========================================================== */
+  :root {
+    --accent: #000000;
+    --accent-2: #1A1A1A;
+    --accent-soft: #F4F4F5;
+    --pop: #2563EB;          /* electric blue — small accent for life */
+    --pop-soft: #DBEAFE;
+
+    --ink: #0A0A0A;
+    --ink-2: #171717;
+    --ink-deep: #000000;
+
+    --paper: #FFFFFF;
+    --paper-2: #FAFAFA;
+    --paper-3: #F4F4F5;
+
+    --muted: #71717A;
+    --muted-2: #A1A1AA;
+    --border: #E4E4E7;
+
+    --code-bg: #0A0A0A;
+    --code-text: #E4E4E7;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.18);
+
+    --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-body: "Geist", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+    --slide-w: min(96vw, 1280px);
+    --slide-h: min(54vw, 720px);
+  }
+
+  /* ==========================================================
+     Base
+     ========================================================== */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: var(--font-body);
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 800px at 20% -10%, #111111 0%, transparent 50%),
+      radial-gradient(900px 600px at 100% 100%, #0a0a0a 0%, transparent 60%),
+      #000000;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Subtle grain on the dark stage */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.035 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    pointer-events: none;
+    opacity: .9;
+    z-index: 0;
+  }
+
+  /* ==========================================================
+     Stage and slide deck
+     ========================================================== */
+  .stage {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    z-index: 1;
+  }
+
+  .deck {
+    position: relative;
+    width: var(--slide-w);
+    height: var(--slide-h);
+    aspect-ratio: 16 / 9;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    background: var(--paper);
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    padding: 44px 52px 36px;
+    display: none;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  .slide.is-active { display: block; animation: slideIn .35s ease both; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Right-side accent line on light slides (mirrors PPTX) */
+  .slide.is-light::after {
+    content: "";
+    position: absolute;
+    right: 36px; top: 28px;
+    width: 5px; height: 44px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .slide.is-dark {
+    background: #000;
+    color: #E4E4E7;
+  }
+  .slide.is-dark::before {
+    content: "";
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 6px;
+    background: #fff;
+  }
+
+  /* ==========================================================
+     Typography
+     ========================================================== */
+  .kicker {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .slide.is-dark .kicker { color: var(--pop); }
+  h1.title, h2.title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ink);
+    margin: 8px 0 0;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  h1.title { font-size: clamp(28px, 4.4cqi, 56px); }
+  h2.title { font-size: clamp(24px, 3.6cqi, 42px); }
+  .slide.is-dark h1.title, .slide.is-dark h2.title { color: #fff; }
+
+  .lede {
+    color: var(--ink);
+    font-size: clamp(14px, 1.5cqi, 18px);
+    line-height: 1.55;
+    margin: 18px 0 0;
+    max-width: 80ch;
+  }
+  .slide.is-dark .lede { color: #A1A1AA; }
+
+  .footer {
+    position: absolute;
+    left: 52px; right: 52px; bottom: 22px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: .02em;
+  }
+  .slide.is-dark .footer { color: #71717A; }
+
+  /* ==========================================================
+     Reusable components
+     ========================================================== */
+  .grid { display: grid; gap: 18px; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .card {
+    background: var(--paper-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    position: relative;
+  }
+  .card-bar {
+    border-left: 4px solid var(--accent);
+  }
+  .card-top {
+    border-top: 4px solid var(--accent);
+  }
+  .card-dark {
+    background: #000;
+    color: #E4E4E7;
+    border: 1px solid #262626;
+  }
+
+  /* Icon badge — circular */
+  .badge {
+    display: inline-flex;
+    align-items: center; justify-content: center;
+    width: 38px; height: 38px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    flex: 0 0 auto;
+  }
+  .badge svg { width: 18px; height: 18px; }
+  .badge-lg { width: 48px; height: 48px; }
+  .badge-lg svg { width: 22px; height: 22px; }
+
+  /* Code block */
+  pre.code {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: clamp(10px, 1.05cqi, 13px);
+    line-height: 1.55;
+    overflow: hidden;
+    border: 1px solid #1e293b;
+  }
+  pre.code code { font-family: inherit; background: transparent; padding: 0; }
+
+  /* Override hljs theme touches */
+  .tok-kw    { color: #f472b6; }                 /* keyword */
+  .tok-fn    { color: #93c5fd; }                 /* function / class name */
+  .tok-cls   { color: #d8b4fe; }                 /* class name */
+  .tok-str   { color: #86efac; }                 /* string */
+  .tok-num   { color: #fbbf24; }                 /* number */
+  .tok-com   { color: #64748b; font-style: italic; } /* comment */
+  .tok-dec   { color: #f472b6; }                 /* decorator */
+  .tok-typ   { color: #67e8f9; }                 /* type */
+  .tok-bool  { color: #fbbf24; }
+  .tok-builtin { color: #fb923c; }
+  .tok-prop  { color: #cbd5e1; }
+  .tok-op    { color: #cbd5e1; }
+
+  /* Inline code */
+  code:not(pre code) {
+    font-family: var(--font-mono);
+    background: var(--paper-3);
+    color: var(--accent);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.92em;
+    font-weight: 500;
+  }
+  .slide.is-dark code:not(pre code) {
+    background: rgba(255,255,255,0.08);
+    color: #f9a8b8;
+  }
+
+  /* Checks */
+  .check-list { list-style: none; padding: 0; margin: 0; }
+  .check-list li {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 6px 0;
+    font-size: clamp(12px, 1.25cqi, 14px);
+    color: var(--ink);
+  }
+  .slide.is-dark .check-list li { color: #CBD5E1; }
+  .check-list li::before {
+    content: "";
+    width: 16px; height: 16px;
+    margin-top: 2px;
+    flex: 0 0 auto;
+    background: var(--accent);
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='currentColor'><path d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 14.4-4.4-4.4 1.4-1.4 3 3 6-6 1.4 1.4-7.4 7.4Z'/></svg>") center/contain no-repeat;
+            mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='currentColor'><path d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 14.4-4.4-4.4 1.4-1.4 3 3 6-6 1.4 1.4-7.4 7.4Z'/></svg>") center/contain no-repeat;
+  }
+
+  .pill {
+    display: inline-flex;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--ink-2);
+    color: #fff;
+    border: 1px solid #334155;
+    letter-spacing: .02em;
+  }
+
+  /* ==========================================================
+     Slide-specific layouts
+     ========================================================== */
+
+  /* Slide 1 — cover */
+  .cover-mark {
+    position: absolute; left: 52px; top: 64px;
+    width: 110px; height: 110px;
+    color: #fff;
+  }
+  .cover-block { position: absolute; left: 52px; bottom: 80px; right: 52px; }
+  .cover-block .kicker { font-size: 12px; color: var(--pop); }
+  .cover-block .h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(36px, 5.5cqi, 78px);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    color: #fff;
+    margin: 10px 0 0;
+  }
+  .cover-block .sub {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    color: #A1A1AA;
+    font-size: clamp(15px, 1.8cqi, 22px);
+    margin: 8px 0 0;
+  }
+  .cover-pills { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+  /* Slide 2 — agenda */
+  .agenda { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+  .agenda .item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    column-gap: 14px;
+    padding: 14px 18px;
+    background: var(--paper-2);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .agenda .item:hover {
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.10);
+    transform: translateY(-2px);
+  }
+  .agenda .item:active { transform: translateY(0); }
+  .agenda .item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .agenda .num {
+    font-family: var(--font-display);
+    font-size: 22px; font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    width: 38px;
+  }
+  .agenda .meta { display: flex; flex-direction: column; gap: 3px; }
+  .agenda .meta strong {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ink);
+    font-size: clamp(13px, 1.4cqi, 16px);
+  }
+  .agenda .meta span { font-size: 11px; color: var(--muted); }
+
+  /* Slide 3 — what is nestjs */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 28px;
+    margin-top: 22px;
+  }
+  .feature-row { display: flex; align-items: flex-start; gap: 14px; padding: 8px 0; }
+  .feature-row .meta strong {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 14px;
+    display: block;
+  }
+  .feature-row .meta p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+
+  .hero-card {
+    background: #000;
+    border-radius: 14px;
+    padding: 28px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    color: #fff;
+    height: 100%;
+  }
+  .hero-card svg { width: 96px; height: 96px; color: #fff; }
+  .hero-card h3 {
+    font-family: var(--font-display);
+    font-size: 22px; font-weight: 700;
+    margin: 14px 0 4px;
+  }
+  .hero-card .domain { color: #A1A1AA; font-size: 13px; }
+  .hero-card .by { color: #71717A; font-size: 11px; font-style: italic; margin-top: 6px; }
+
+  /* Slide 4 — Why choose */
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 20px;
+  }
+  .why-grid .card { padding: 16px; }
+  .why-grid h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ink);
+    margin: 14px 0 4px;
+    font-size: 14px;
+  }
+  .why-grid p { color: var(--muted); margin: 0; font-size: 11px; line-height: 1.45; }
+
+  /* Slide 5 — pipeline */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin: 26px 0 18px;
+  }
+  .pipe-step {
+    background: var(--paper);
+    border: 1.5px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px 6px;
+    text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    position: relative;
+    text-decoration: none;
+    color: inherit;
+    transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .pipe-step[role="button"] { cursor: pointer; }
+  .pipe-step[role="button"]:hover {
+    background: var(--accent);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    transform: translateY(-2px);
+  }
+  .pipe-step[role="button"]:hover .pipe-icon { color: #fff; }
+  .pipe-step[role="button"]:hover .pipe-label { color: #fff; }
+  .pipe-step[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .pipe-step.client { border-color: var(--border); background: var(--paper-2); cursor: default; }
+  .pipe-step .pipe-icon { color: var(--accent); width: 24px; height: 24px; }
+  .pipe-step .pipe-label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  .pipe-step.client .pipe-label { font-weight: 500; color: var(--muted); }
+  .pipe-arrow {
+    position: absolute;
+    right: -8px; top: 50%;
+    width: 14px; height: 14px;
+    transform: translateY(-50%);
+    color: var(--accent);
+    z-index: 2;
+  }
+
+  .response-strip {
+    background: var(--paper-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--ink);
+  }
+  .response-strip strong { font-style: normal; color: var(--accent); }
+
+  .key-idea {
+    margin-top: 14px;
+    padding: 14px 16px 14px 22px;
+    border-left: 4px solid var(--accent);
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.04), transparent 60%);
+  }
+  .key-idea .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .key-idea p {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  /* Slide 7 — file tree right column */
+  .file-cards { display: grid; gap: 10px; align-content: start; }
+  .file-cards .card { padding: 10px 14px; }
+  .file-cards code.fname {
+    background: transparent;
+    padding: 0;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .file-cards p { margin: 4px 0 0; color: var(--ink); font-size: 11px; }
+
+  /* Slide 8/9/10 — module/controller/service */
+  .core-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 22px;
+    margin-top: 18px;
+    align-items: start;
+  }
+  .prop-list { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin-top: 12px; }
+  .prop-list code { background: transparent; color: var(--accent); font-weight: 600; padding: 0; font-size: 12px; }
+  .prop-list span { font-size: 12px; color: var(--ink); }
+
+  /* Decorator legend */
+  .deco-list { display: grid; gap: 8px; }
+  .deco-list .row code {
+    display: block; background: transparent; padding: 0;
+    color: var(--accent); font-weight: 600; font-size: 12px;
+  }
+  .deco-list .row span { font-size: 11px; color: var(--muted); }
+
+  /* DI benefits */
+  .di-benefits { display: grid; gap: 12px; }
+  .di-benefits .row { display: flex; align-items: flex-start; gap: 12px; }
+  .di-benefits strong { font-family: var(--font-display); font-weight: 700; color: var(--ink); font-size: 13px; display: block; }
+  .di-benefits span { color: var(--muted); font-size: 11px; }
+
+  /* Tip strip */
+  .tip {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: var(--accent-soft);
+    border-radius: 8px;
+    color: var(--ink);
+    font-size: 13px;
+  }
+  .tip .tag {
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: .15em;
+    font-size: 11px;
+    margin-right: 8px;
+  }
+
+  /* Pipes table */
+  .pipes-table { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; }
+  .pipes-table code { background: transparent; padding: 0; color: var(--accent); font-weight: 600; font-size: 12px; }
+  .pipes-table span { font-size: 12px; color: var(--ink); }
+
+  /* Section levels (guards apply at) */
+  .levels { display: grid; gap: 12px; margin-top: 8px; }
+  .levels .row { display: flex; gap: 12px; align-items: flex-start; }
+  .levels strong { font-family: var(--font-display); font-weight: 700; color: var(--ink); font-size: 13px; display: block; }
+  .levels span { color: var(--muted); font-size: 11px; }
+
+  /* Two card layout for interceptors / filters */
+  .two-card { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  .two-card .card { padding: 18px; display: flex; flex-direction: column; gap: 12px; min-height: 360px; }
+  .two-card .card-head { display: flex; align-items: center; gap: 12px; }
+  .two-card h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 17px;
+    margin: 0;
+  }
+  .two-card .desc { color: var(--muted); font-size: 12px; margin: 0; }
+  .two-card pre.code { font-size: 11px; flex: 1; }
+
+  /* ORM card pair */
+  .orm-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  .orm-pair .card { padding: 22px; }
+  .orm-pair h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 22px;
+    margin: 0 0 12px;
+  }
+  .orm-pair .install { margin-top: 14px; font-family: var(--font-mono); font-weight: 600; color: var(--accent); font-size: 12px; }
+
+  /* Auth steps */
+  .auth-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .auth-steps .step {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .auth-steps .num {
+    width: 38px; height: 38px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    display: grid; place-items: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .auth-steps strong { font-family: var(--font-display); font-weight: 700; color: var(--ink); font-size: 14px; display: block; }
+  .auth-steps span { color: var(--muted); font-size: 11px; line-height: 1.45; display: block; margin-top: 4px; }
+  .auth-steps pre.code { margin-top: 16px; }
+
+  /* Test scripts */
+  .scripts-list { display: grid; gap: 10px; }
+  .scripts-list code { display: block; background: transparent; padding: 0; color: var(--accent); font-weight: 600; font-size: 12px; }
+  .scripts-list span { color: var(--muted); font-size: 11px; }
+
+  /* Advanced 6-grid */
+  .adv-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .adv-grid .card { padding: 16px; }
+  .adv-grid .head { display: flex; align-items: center; gap: 12px; }
+  .adv-grid h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 14px;
+    margin: 0;
+  }
+  .adv-grid p { color: var(--muted); font-size: 11px; margin: 8px 0; line-height: 1.45; }
+  .adv-grid .pkg { font-family: var(--font-mono); color: var(--accent); font-size: 11px; font-weight: 600; }
+
+  /* Best practices */
+  .bp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .bp-grid .card { padding: 14px 16px; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
+  .bp-grid .badge { background: #fff; }
+  .bp-grid h3 { font-family: var(--font-display); font-weight: 700; color: var(--ink); font-size: 14px; margin: 0; }
+  .bp-grid p { color: var(--muted); font-size: 11px; margin: 4px 0 0; line-height: 1.45; }
+
+  /* Roadmap weeks */
+  .roadmap {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .roadmap .week { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--paper); }
+  .roadmap .week-head {
+    background: #000;
+    padding: 14px 16px 16px;
+    color: #fff;
+  }
+  .roadmap .week-tag { font-size: 10px; letter-spacing: .25em; color: var(--pop); font-weight: 700; }
+  .roadmap .week-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    margin: 4px 0 8px;
+  }
+  .roadmap .week-bar { width: 36px; height: 3px; background: #fff; border-radius: 2px; }
+  .roadmap .week-body { padding: 14px 16px; }
+  .roadmap .week-body .check-list li { font-size: 11px; padding: 4px 0; }
+  .roadmap .week-body .check-list li::before { width: 12px; height: 12px; }
+
+  /* Resources final */
+  .resources {
+    margin-top: 20px;
+    background: var(--ink-2);
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 22px 26px;
+  }
+  .resources .label { font-size: 11px; letter-spacing: .25em; color: var(--pop); font-weight: 700; }
+  .resources .row {
+    display: grid;
+    grid-template-columns: auto 180px 1fr;
+    gap: 10px 18px;
+    align-items: center;
+    padding: 6px 0;
+    color: #CBD5E1;
+    font-size: 13px;
+  }
+  .resources .row strong { color: #fff; font-weight: 600; }
+  .resources .arrow { color: #fff; }
+  .thanks {
+    margin-top: 20px;
+    text-align: center;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 600;
+    color: #fff;
+    font-size: 22px;
+  }
+  .red-bottom-bar {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 6px;
+    background: #fff;
+  }
+
+  /* ==========================================================
+     Chrome — controls
+     ========================================================== */
+  .chrome {
+    position: fixed;
+    z-index: 5;
+    color: #fff;
+  }
+  .chrome.bottom-bar {
+    left: 50%; transform: translateX(-50%);
+    bottom: 14px;
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(10px);
+    padding: 6px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  .chrome .btn {
+    appearance: none;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #fff;
+    width: 34px; height: 34px;
+    border-radius: 999px;
+    display: grid; place-items: center;
+    cursor: pointer;
+    transition: background .2s ease, transform .15s ease;
+  }
+  .chrome .btn:hover { background: rgba(224, 35, 78, 0.7); }
+  .chrome .btn:active { transform: scale(0.95); }
+  .chrome .btn svg { width: 16px; height: 16px; }
+  .counter { font-size: 12px; padding: 0 10px; font-variant-numeric: tabular-nums; opacity: 0.85; }
+
+  .progress {
+    position: fixed; left: 0; right: 0; top: 0;
+    height: 3px; background: rgba(255,255,255,0.08);
+    z-index: 4;
+  }
+  .progress > i {
+    display: block; height: 100%;
+    background: var(--accent);
+    transition: width .35s cubic-bezier(.2,.8,.2,1);
+  }
+
+  .help-toggle {
+    position: fixed; top: 14px; right: 14px;
+    z-index: 5;
+    appearance: none; cursor: pointer;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.08);
+    width: 34px; height: 34px;
+    border-radius: 999px;
+    display: grid; place-items: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .help {
+    position: fixed; inset: 0; z-index: 10;
+    background: rgba(5, 11, 22, 0.78);
+    backdrop-filter: blur(8px);
+    display: none;
+    place-items: center;
+    color: #fff;
+  }
+  .help.is-open { display: grid; }
+  .help .panel {
+    background: #000;
+    border: 1px solid #262626;
+    border-radius: 14px;
+    padding: 28px 32px;
+    max-width: 440px;
+    box-shadow: var(--shadow-lg);
+  }
+  .help h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    margin: 0 0 14px;
+    font-size: 22px;
+  }
+  .help table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .help td { padding: 6px 0; vertical-align: top; }
+  .help td.k { color: var(--accent); font-family: var(--font-mono); font-weight: 700; padding-right: 18px; white-space: nowrap; }
+  .help .close-hint { margin-top: 16px; font-size: 11px; color: #A1A1AA; }
+
+  /* ==========================================================
+     Mobile / small screens
+     ========================================================== */
+  @media (max-width: 740px) {
+    :root {
+      --slide-w: 100vw;
+      --slide-h: calc(var(--vh, 1vh) * 100);
+    }
+    .deck { border-radius: 0; box-shadow: none; }
+    .slide { padding: 28px 20px 56px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .slide::after { display: none; }
+    .slide.is-dark::before { width: 4px; }
+    .footer { left: 20px; right: 20px; bottom: 12px; font-size: 10px; }
+
+    .grid-2, .grid-3, .grid-4,
+    .agenda, .two-col,
+    .why-grid, .core-layout, .two-card, .orm-pair,
+    .auth-steps, .adv-grid, .bp-grid, .roadmap {
+      grid-template-columns: 1fr !important;
+    }
+    .pipeline { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .pipe-arrow { display: none; }
+
+    .resources .row { grid-template-columns: auto 1fr; }
+    .resources .row > :nth-child(2) { display: none; }
+    .resources .row > :nth-child(3) { font-size: 12px; }
+
+    h1.title, h2.title { font-size: 26px !important; }
+    .cover-block .h1 { font-size: 38px !important; }
+    .cover-mark { width: 70px; height: 70px; left: 20px; top: 36px; }
+    .cover-block { left: 20px; right: 20px; bottom: 50px; }
+
+    .chrome.bottom-bar { bottom: 8px; }
+    .help-toggle { top: 8px; right: 8px; }
+  }
+
+  /* ==========================================================
+     Print — one slide per page (great for PDF export)
+     ========================================================== */
+  @media print {
+    body { background: #fff; overflow: visible; }
+    body::before, .chrome, .progress, .help-toggle, .help { display: none !important; }
+    .stage { position: static; }
+    .deck { width: 100%; height: auto; box-shadow: none; border-radius: 0; }
+    .slide {
+      position: relative;
+      display: block !important;
+      page-break-after: always;
+      width: 100%;
+      height: 100vh;
+      animation: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+
+<button class="help-toggle" aria-label="Show keyboard shortcuts" id="help-btn">?</button>
+
+<div class="help" id="help-panel">
+  <div class="panel">
+    <h3>Keyboard shortcuts</h3>
+    <table>
+      <tr><td class="k">→ / Space</td><td>Next slide</td></tr>
+      <tr><td class="k">← / Backspace</td><td>Previous slide</td></tr>
+      <tr><td class="k">Home</td><td>First slide</td></tr>
+      <tr><td class="k">End</td><td>Last slide</td></tr>
+      <tr><td class="k">F</td><td>Toggle fullscreen</td></tr>
+      <tr><td class="k">P</td><td>Print / save as PDF</td></tr>
+      <tr><td class="k">Esc / ?</td><td>Close this panel</td></tr>
+    </table>
+    <p class="close-hint">Tip: swipe left or right on touch devices.</p>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="deck" id="deck">
+
+    <!-- ============================================================
+         SLIDE 1 — Cover
+         ============================================================ -->
+    <section class="slide is-dark" data-section="Cover">
+      <!-- Next.js mark -->
+      <svg class="cover-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z"/>
+      </svg>
+      <div class="cover-block">
+        <div class="kicker">The Complete Tutorial Deck</div>
+        <h1 class="h1">Mastering Next.js</h1>
+        <p class="sub">From React developer to confident Next.js shipper</p>
+        <div class="cover-pills">
+          <span class="pill">App Router</span>
+          <span class="pill">React 19</span>
+          <span class="pill">Server Components</span>
+          <span class="pill">v16</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 2 — Agenda
+         ============================================================ -->
+    <section class="slide is-light" data-section="Agenda">
+      <div class="kicker">Agenda</div>
+      <h1 class="title">What you'll learn in this deck</h1>
+      <div class="agenda">
+        <div class="item" role="button" tabindex="0" data-jump="3">
+          <span class="num">01</span>
+          <div class="meta"><strong>Foundations</strong><span>What Next.js is, why it exists, how rendering works</span></div>
+          <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 6v6c0 5 3.5 9.7 8 10 4.5-.3 8-5 8-10V6l-8-4Zm0 4 5.5 2.8v3.7c0 3.7-2.5 7-5.5 7.3-3-.3-5.5-3.6-5.5-7.3V8.8L12 6Z"/></svg></span>
+        </div>
+        <div class="item" role="button" tabindex="0" data-jump="6">
+          <span class="num">02</span>
+          <div class="meta"><strong>Getting Started</strong><span>create-next-app, project structure, Turbopack</span></div>
+          <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 4 4 14l2 2 8-8 4 4-8 8 2 2L22 12V4h-8Z"/></svg></span>
+        </div>
+        <div class="item" role="button" tabindex="0" data-jump="8">
+          <span class="num">03</span>
+          <div class="meta"><strong>Routing &amp; Layouts</strong><span>App Router, layouts, dynamic segments, navigation</span></div>
+          <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3 6.5 3.6L12 11.5 5.5 7.9 12 4.3ZM5 9.7l6 3.3v7.4l-6-3.3V9.7Zm14 0v7.4l-6 3.3V13l6-3.3Z"/></svg></span>
+        </div>
+        <div class="item" role="button" tabindex="0" data-jump="12">
+          <span class="num">04</span>
+          <div class="meta"><strong>Components &amp; Data</strong><span>Server vs client, data fetching, caching</span></div>
+          <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3V6Zm3 5h12v2H6v-2Zm3 5h6v2H9v-2Z"/></svg></span>
+        </div>
+        <div class="item" role="button" tabindex="0" data-jump="17">
+          <span class="num">05</span>
+          <div class="meta"><strong>Real-World Apps</strong><span>Server Actions, auth, styling, images, metadata</span></div>
+          <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v6H3V4Zm0 10h18v6H3v-6Zm3 2v2h2v-2H6Zm0-10v2h2V6H6Z"/></svg></span>
+        </div>
+        <div class="item" role="button" tabindex="0" data-jump="21">
+          <span class="num">06</span>
+          <div class="meta"><strong>Going Further</strong><span>Deployment, performance, the roadmap</span></div>
+          <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3Zm-7 9.6V17l7 4 7-4v-4.4l-7 3.8-7-3.8Z"/></svg></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 3 — What is Next.js
+         ============================================================ -->
+    <section class="slide is-light" data-section="Foundations · What is Next.js?">
+      <div class="kicker">01 · Foundations</div>
+      <h2 class="title">What is Next.js?</h2>
+      <div class="two-col">
+        <div>
+          <p class="lede">A <strong>full-stack React framework</strong> for building fast, production-ready web apps. Next.js takes care of routing, rendering, data fetching, and optimization so you can focus on the product.</p>
+          <div style="margin-top: 18px;">
+            <div class="feature-row">
+              <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 1 7l11 5 9-4.1V14h2V7L12 2ZM5 13.2V17l7 3 7-3v-3.8L12 16l-7-2.8Z"/></svg></span>
+              <div class="meta"><strong>React, plus a runtime</strong><p>Built on top of React with server-side rendering baked in</p></div>
+            </div>
+            <div class="feature-row">
+              <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v6H3V4Zm0 10h18v6H3v-6Z"/></svg></span>
+              <div class="meta"><strong>File-system routing</strong><p>Folders become URLs. The structure <em>is</em> the routing</p></div>
+            </div>
+            <div class="feature-row">
+              <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2 3 14h7v8l8-12h-7V2Z"/></svg></span>
+              <div class="meta"><strong>Optimized by default</strong><p>Code splitting, image optimization, prefetching, edge-ready</p></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="hero-card">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z"/></svg>
+            <h3>Next.js 16</h3>
+            <div class="domain">nextjs.org</div>
+            <div class="by">Created &amp; maintained by Vercel</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Foundations · What is Next.js?</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 4 — Why Next.js
+         ============================================================ -->
+    <section class="slide is-light" data-section="Foundations · Why Next.js?">
+      <div class="kicker">01 · Foundations</div>
+      <h2 class="title">Why choose Next.js?</h2>
+      <div class="why-grid">
+        <div class="card card-top">
+          <span class="badge badge-lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2 3 14h7v8l8-12h-7V2Z"/></svg></span>
+          <h3>Performance out of the box</h3>
+          <p>Static rendering, streaming, image &amp; font optimization — without config.</p>
+        </div>
+        <div class="card card-top">
+          <span class="badge badge-lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v4H3V4Zm0 6h18v4H3v-4Zm0 6h18v4H3v-4Z"/></svg></span>
+          <h3>One framework, full-stack</h3>
+          <p>UI, API routes, auth, and DB calls all live in one codebase.</p>
+        </div>
+        <div class="card card-top">
+          <span class="badge badge-lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 6v6c0 5 3.5 9.7 8 10 4.5-.3 8-5 8-10V6l-8-4Z"/></svg></span>
+          <h3>SEO &amp; social-ready</h3>
+          <p>Server-rendered HTML and the Metadata API mean great previews and crawling.</p>
+        </div>
+        <div class="card card-top">
+          <span class="badge badge-lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 4v2h10V7H7Zm0 4v2h7v-2H7Zm0 4v2h10v-2H7Z"/></svg></span>
+          <h3>Server Components</h3>
+          <p>Render on the server by default. Less JS shipped, less work on the client.</p>
+        </div>
+        <div class="card card-top">
+          <span class="badge badge-lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 12 12 3l9 9h-3v9h-4v-6h-4v6H6v-9H3Z"/></svg></span>
+          <h3>Deploy anywhere</h3>
+          <p>Vercel is one click; Netlify, Cloudflare, Docker, AWS all supported.</p>
+        </div>
+        <div class="card card-top">
+          <span class="badge badge-lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v16H4V4Zm2 2v12h12V6H6Zm2 2h8v2H8V8Zm0 4h8v2H8v-2Z"/></svg></span>
+          <h3>Excellent DX</h3>
+          <p>Turbopack for instant Fast Refresh, typed routes, friendly error overlays.</p>
+        </div>
+      </div>
+      <div class="footer"><span>Foundations · Why Next.js?</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 5 — Rendering modes (pipeline-style, clickable)
+         ============================================================ -->
+    <section class="slide is-light" data-section="Foundations · Rendering">
+      <div class="kicker">01 · Foundations</div>
+      <h2 class="title">How Next.js renders your app</h2>
+      <div class="pipeline">
+        <div class="pipe-step client">
+          <div class="pipe-label">Your<br/>code</div>
+          <svg class="pipe-arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M14 5 12.6 6.4 17.2 11H4v2h13.2l-4.6 4.6L14 19l7-7-7-7Z"/></svg>
+        </div>
+        <div class="pipe-step" role="button" tabindex="0" data-jump="12" title="Server Components run here">
+          <svg class="pipe-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v6H3V4Zm0 10h18v6H3v-6Zm3 2v2h2v-2H6Zm0-10v2h2V6H6Z"/></svg>
+          <div class="pipe-label">Server<br/>render</div>
+          <svg class="pipe-arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M14 5 12.6 6.4 17.2 11H4v2h13.2l-4.6 4.6L14 19l7-7-7-7Z"/></svg>
+        </div>
+        <div class="pipe-step" role="button" tabindex="0" data-jump="14" title="Cache Components">
+          <svg class="pipe-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 1 7l11 5 9-4.1V14h2V7L12 2ZM5 13.2V17l7 3 7-3v-3.8L12 16l-7-2.8Z"/></svg>
+          <div class="pipe-label">Cache<br/>(opt-in)</div>
+          <svg class="pipe-arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M14 5 12.6 6.4 17.2 11H4v2h13.2l-4.6 4.6L14 19l7-7-7-7Z"/></svg>
+        </div>
+        <div class="pipe-step" role="button" tabindex="0" data-jump="16" title="Streaming with Suspense">
+          <svg class="pipe-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h12l-3 3 1.4 1.4L19 5l-5.6-5.4L12 1l3 3H3v2Zm18 12H9l3-3-1.4-1.4L5 19l5.6 5.4L12 23l-3-3h12v-2Z"/></svg>
+          <div class="pipe-label">Stream<br/>HTML</div>
+          <svg class="pipe-arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M14 5 12.6 6.4 17.2 11H4v2h13.2l-4.6 4.6L14 19l7-7-7-7Z"/></svg>
+        </div>
+        <div class="pipe-step" role="button" tabindex="0" data-jump="12" title="Client Components hydrate here">
+          <svg class="pipe-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M11 2h2v3h-2V2Zm0 17h2v3h-2v-3Zm-9-7v-2h3v2H2Zm17 0v-2h3v2h-3ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z"/></svg>
+          <div class="pipe-label">Hydrate<br/>(client)</div>
+          <svg class="pipe-arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M14 5 12.6 6.4 17.2 11H4v2h13.2l-4.6 4.6L14 19l7-7-7-7Z"/></svg>
+        </div>
+        <div class="pipe-step">
+          <svg class="pipe-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 14.4-4.4-4.4 1.4-1.4 3 3 6-6 1.4 1.4-7.4 7.4Z"/></svg>
+          <div class="pipe-label">Interactive<br/>page</div>
+        </div>
+      </div>
+      <div class="response-strip">
+        <strong>Three rendering modes:</strong> <em>Static</em> at build time · <em>Dynamic</em> at request time · <em>Streaming</em> for progressive UI with Suspense
+      </div>
+      <div class="key-idea">
+        <span class="label">Key idea</span>
+        <p>By default, code in <code>app/</code> runs on the <strong>server</strong>. You opt into client-side interactivity with <code>"use client"</code>, and you opt into caching with <code>"use cache"</code>.</p>
+      </div>
+      <div class="footer"><span>Foundations · Rendering</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 6 — Prerequisites & install
+         ============================================================ -->
+    <section class="slide is-light" data-section="Getting Started · Setup">
+      <div class="kicker">02 · Getting Started</div>
+      <h2 class="title">Prerequisites &amp; installation</h2>
+      <div class="grid grid-2" style="margin-top: 18px;">
+        <div>
+          <h3 style="font-family: var(--font-display); font-weight: 700; margin: 0 0 10px;">Before you start</h3>
+          <ul class="check-list">
+            <li>Comfortable with React (components, hooks, JSX)</li>
+            <li>Basic TypeScript helps but isn't required</li>
+            <li>Node.js ≥ 20.x installed (LTS recommended)</li>
+            <li>npm, pnpm, yarn, or bun for package management</li>
+            <li>Familiarity with the terminal &amp; basic Git</li>
+          </ul>
+        </div>
+        <div>
+          <h3 style="font-family: var(--font-display); font-weight: 700; margin: 0 0 10px;">Scaffold a new app</h3>
+<pre class="code"><code class="language-bash"># 1. Create a new project
+$ npx create-next-app@latest my-app
+
+# 2. Pick TypeScript, Tailwind, App Router
+#    (the defaults are great)
+
+# 3. Run it
+$ cd my-app
+$ npm run dev
+
+# Visit http://localhost:3000</code></pre>
+        </div>
+      </div>
+      <div class="tip"><span class="tag">TIP</span>Next.js 16 ships with <strong>Turbopack</strong> as the default bundler — Fast Refresh is up to 10× faster, builds 2-5× faster than Webpack.</div>
+      <div class="footer"><span>Getting Started · Setup</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 7 — Project structure
+         ============================================================ -->
+    <section class="slide is-light" data-section="Getting Started · Project Structure">
+      <div class="kicker">02 · Getting Started</div>
+      <h2 class="title">The default project structure</h2>
+      <div class="grid grid-2" style="margin-top: 18px;">
+<pre class="code"><code>my-app/
+├── app/                   # the App Router lives here
+│   ├── layout.tsx         # root layout (required)
+│   ├── page.tsx           # the / route
+│   ├── globals.css        # global styles
+│   └── about/
+│       └── page.tsx       # the /about route
+├── public/                # static assets, served as-is
+├── next.config.ts         # framework config
+├── tsconfig.json
+└── package.json</code></pre>
+        <div class="file-cards">
+          <div class="card card-bar">
+            <code class="fname">app/layout.tsx</code>
+            <p>The root shell. Renders <code>&lt;html&gt;</code> &amp; <code>&lt;body&gt;</code> and wraps every page.</p>
+          </div>
+          <div class="card card-bar">
+            <code class="fname">app/page.tsx</code>
+            <p>The UI for a route. Each folder gets its own <code>page.tsx</code>.</p>
+          </div>
+          <div class="card card-bar">
+            <code class="fname">public/</code>
+            <p>Anything here is served at the root URL — images, robots.txt, favicons.</p>
+          </div>
+          <div class="card card-bar">
+            <code class="fname">next.config.ts</code>
+            <p>Framework options: image domains, redirects, experimental flags.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Getting Started · Project Structure</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 8 — App Router basics
+         ============================================================ -->
+    <section class="slide is-light" data-section="Routing · App Router">
+      <div class="kicker">03 · Routing &amp; Layouts</div>
+      <h2 class="title">The App Router — folders are routes</h2>
+      <div class="core-layout">
+        <div>
+          <p class="lede">Every folder under <code>app/</code> becomes a URL segment. Each can hold a <code>page.tsx</code>, a <code>layout.tsx</code>, and a few other special files.</p>
+          <div class="prop-list">
+            <code>page.tsx</code><span>The unique UI for that route</span>
+            <code>layout.tsx</code><span>Shared shell wrapping nested routes</span>
+            <code>loading.tsx</code><span>Suspense fallback while data loads</span>
+            <code>error.tsx</code><span>Error boundary for the segment</span>
+            <code>not-found.tsx</code><span>404 UI for the segment</span>
+            <code>route.ts</code><span>API endpoint (HTTP handler)</span>
+          </div>
+        </div>
+<pre class="code"><code class="language-typescript">// app/page.tsx — the homepage
+export default function Home() {
+  return &lt;h1&gt;Hello, world&lt;/h1&gt;;
+}
+
+// app/about/page.tsx — the /about page
+export default function About() {
+  return &lt;h1&gt;About us&lt;/h1&gt;;
+}
+
+// app/blog/[slug]/page.tsx — dynamic
+export default async function Post({
+  params,
+}: { params: Promise&lt;{ slug: string }&gt; }) {
+  const { slug } = await params;
+  return &lt;h1&gt;{slug}&lt;/h1&gt;;
+}</code></pre>
+      </div>
+      <div class="footer"><span>Routing · App Router</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 9 — Layouts & nested routes
+         ============================================================ -->
+    <section class="slide is-light" data-section="Routing · Layouts">
+      <div class="kicker">03 · Routing &amp; Layouts</div>
+      <h2 class="title">Layouts &amp; nested routes</h2>
+      <p class="lede">A <code>layout.tsx</code> wraps every page beneath it. Layouts <strong>persist</strong> across navigation — state and DOM are preserved as you move between sibling pages.</p>
+      <div class="core-layout">
+<pre class="code"><code class="language-typescript">// app/layout.tsx — required root layout
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    &lt;html lang="en"&gt;
+      &lt;body&gt;
+        &lt;Header /&gt;
+        {children}
+        &lt;Footer /&gt;
+      &lt;/body&gt;
+    &lt;/html&gt;
+  );
+}
+
+// Layouts nest. A layout in
+// app/dashboard/ wraps every
+// page beneath /dashboard/...</code></pre>
+        <div>
+          <h3 style="font-family: var(--font-display); font-weight: 700; margin: 0 0 12px; font-size: 14px;">Other shell types</h3>
+          <div class="deco-list">
+            <div class="row"><code>template.tsx</code><span>Like a layout, but re-mounts on navigation</span></div>
+            <div class="row"><code>(group)/</code><span>Route group — organize without affecting URL</span></div>
+            <div class="row"><code>@slot/</code><span>Parallel route — render two segments at once</span></div>
+            <div class="row"><code>(..)folder/</code><span>Intercepting route — modal-style overlays</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Routing · Layouts</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 10 — Dynamic routes
+         ============================================================ -->
+    <section class="slide is-light" data-section="Routing · Dynamic Routes">
+      <div class="kicker">03 · Routing &amp; Layouts</div>
+      <h2 class="title">Dynamic &amp; catch-all routes</h2>
+      <p class="lede">Wrap a folder name in brackets to create a dynamic segment. <code>params</code> arrives as a Promise — <code>await</code> it inside your component.</p>
+      <div class="core-layout">
+<pre class="code"><code class="language-typescript">// app/products/[id]/page.tsx
+export default async function Product({
+  params,
+}: {
+  params: Promise&lt;{ id: string }&gt;;
+}) {
+  const { id } = await params;
+  const product = await getProduct(id);
+  return &lt;h1&gt;{product.name}&lt;/h1&gt;;
+}
+
+// Pre-render specific paths at build time
+export async function generateStaticParams() {
+  const products = await getAllProducts();
+  return products.map((p) =&gt; ({ id: p.id }));
+}</code></pre>
+        <div>
+          <h3 style="font-family: var(--font-display); font-weight: 700; margin: 0 0 12px; font-size: 14px;">Segment patterns</h3>
+          <div class="deco-list">
+            <div class="row"><code>[id]</code><span>Single dynamic segment — <em>/products/42</em></span></div>
+            <div class="row"><code>[...slug]</code><span>Catch-all — matches any depth</span></div>
+            <div class="row"><code>[[...slug]]</code><span>Optional catch-all — also matches the parent</span></div>
+            <div class="row"><code>generateStaticParams</code><span>Pre-render specific paths at build</span></div>
+          </div>
+          <div class="tip" style="margin-top: 14px;"><span class="tag">v16</span><code>params</code> &amp; <code>searchParams</code> are now Promises. Always <code>await</code> them.</div>
+        </div>
+      </div>
+      <div class="footer"><span>Routing · Dynamic Routes</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 11 — Linking & navigation
+         ============================================================ -->
+    <section class="slide is-light" data-section="Routing · Navigation">
+      <div class="kicker">03 · Routing &amp; Layouts</div>
+      <h2 class="title">Linking &amp; navigation</h2>
+      <p class="lede">Use <code>&lt;Link&gt;</code> for client-side transitions with automatic prefetching. For programmatic navigation, reach for the <code>useRouter</code> hook.</p>
+      <div class="grid grid-2" style="margin-top: 16px;">
+<pre class="code"><code class="language-typescript">// Client-side navigation with prefetch
+import Link from 'next/link';
+
+export default function Nav() {
+  return (
+    &lt;nav&gt;
+      &lt;Link href="/"&gt;Home&lt;/Link&gt;
+      &lt;Link href="/about"&gt;About&lt;/Link&gt;
+      &lt;Link href="/blog/hello"&gt;Read post&lt;/Link&gt;
+    &lt;/nav&gt;
+  );
+}</code></pre>
+<pre class="code"><code class="language-typescript">// Programmatic navigation
+'use client';
+import { useRouter } from 'next/navigation';
+
+export function LogoutButton() {
+  const router = useRouter();
+  return (
+    &lt;button onClick={() =&gt; router.push('/login')}&gt;
+      Log out
+    &lt;/button&gt;
+  );
+}</code></pre>
+      </div>
+      <div class="tip"><span class="tag">TIP</span>Links are prefetched automatically as they enter the viewport — that's why navigation feels instant.</div>
+      <div class="footer"><span>Routing · Navigation</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 12 — Server vs Client Components
+         ============================================================ -->
+    <section class="slide is-light" data-section="Components · Server vs Client">
+      <div class="kicker">04 · Components &amp; Data</div>
+      <h2 class="title">Server vs Client Components</h2>
+      <p class="lede">Components in <code>app/</code> are <strong>Server Components by default</strong>. Add <code>"use client"</code> to opt into the browser bundle.</p>
+      <div class="two-card">
+        <div class="card card-top">
+          <div class="card-head">
+            <span class="badge badge-lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v6H3V4Zm0 10h18v6H3v-6Z"/></svg></span>
+            <h3>Server Components</h3>
+          </div>
+          <p class="desc">Render on the server. Read DB, use secrets, ship zero JS to the browser. <strong>No hooks. No browser APIs.</strong></p>
+<pre class="code"><code class="language-typescript">// app/posts/page.tsx
+export default async function Posts() {
+  const posts = await db.posts.findAll();
+  return (
+    &lt;ul&gt;
+      {posts.map(p =&gt; (
+        &lt;li key={p.id}&gt;{p.title}&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+        </div>
+        <div class="card card-top">
+          <div class="card-head">
+            <span class="badge badge-lg badge-pop"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2h2v3h-2V2Zm0 17h2v3h-2v-3Zm-9-7v-2h3v2H2Zm17 0v-2h3v2h-3ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z"/></svg></span>
+            <h3>Client Components</h3>
+          </div>
+          <p class="desc">Render on the server, then <strong>hydrate</strong> on the client. Use state, effects, event handlers, browser APIs.</p>
+<pre class="code"><code class="language-typescript">'use client';
+import { useState } from 'react';
+
+export function Counter() {
+  const [n, setN] = useState(0);
+  return (
+    &lt;button onClick={() =&gt; setN(n + 1)}&gt;
+      Count: {n}
+    &lt;/button&gt;
+  );
+}</code></pre>
+        </div>
+      </div>
+      <div class="footer"><span>Components · Server vs Client</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 13 — Data fetching
+         ============================================================ -->
+    <section class="slide is-light" data-section="Data · Fetching">
+      <div class="kicker">04 · Components &amp; Data</div>
+      <h2 class="title">Fetching data — just <code>await</code> it</h2>
+      <p class="lede">In a Server Component, you can <code>await</code> directly in the component body. No <code>useEffect</code>, no loading-state gymnastics — talk to your DB or API like it's a script.</p>
+      <div class="core-layout">
+<pre class="code"><code class="language-typescript">// Direct DB access in a Server Component
+export default async function Dashboard() {
+  const user = await db.users.findCurrent();
+  const stats = await db.stats.for(user.id);
+  return &lt;StatsView user={user} stats={stats} /&gt;;
+}
+
+// Or fetch from any HTTP API
+async function getPosts() {
+  const res = await fetch('https://api.example.com/posts');
+  if (!res.ok) throw new Error('Failed');
+  return res.json();
+}</code></pre>
+        <div>
+          <h3 style="font-family: var(--font-display); font-weight: 700; margin: 0 0 12px; font-size: 14px;">Built-in patterns</h3>
+          <div class="di-benefits">
+            <div class="row">
+              <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 1 7l11 5 9-4.1V14h2V7L12 2Z"/></svg></span>
+              <div><strong>Parallel fetching</strong><span>Start awaits in parallel with <code>Promise.all</code></span></div>
+            </div>
+            <div class="row">
+              <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 12 12 3l9 9h-3v9h-4v-6h-4v6H6v-9H3Z"/></svg></span>
+              <div><strong>Request memoization</strong><span>Same fetch in one render is deduped automatically</span></div>
+            </div>
+            <div class="row">
+              <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v6h-2V7Zm0 8h2v2h-2v-2Z"/></svg></span>
+              <div><strong>Streaming via Suspense</strong><span>Show parts of the page as data arrives</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Data · Fetching</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 14 — Cache Components & "use cache"
+         ============================================================ -->
+    <section class="slide is-light" data-section="Data · Cache Components">
+      <div class="kicker">04 · Components &amp; Data</div>
+      <h2 class="title">Cache Components — <code>"use cache"</code></h2>
+      <p class="lede">In <strong>Next.js 16</strong>, caching is fully opt-in. Add <code>"use cache"</code> to any function, component, or page to cache its output. The compiler handles cache keys for you.</p>
+      <div class="grid grid-2" style="margin-top: 16px;">
+<pre class="code"><code class="language-typescript">// Cache a single function
+async function getProducts(category: string) {
+  'use cache';
+  const res = await fetch(`/api/p/${category}`);
+  return res.json();
+}
+
+// Cache an entire page
+'use cache';
+
+export default async function Page() {
+  const data = await getDashboardData();
+  return &lt;Dashboard data={data} /&gt;;
+}</code></pre>
+<pre class="code"><code class="language-typescript">// Cache profiles &amp; invalidation
+import { revalidateTag, updateTag } from 'next/cache';
+
+async function getUser(id: string) {
+  'use cache';
+  cacheTag(`user:${id}`);
+  cacheLife('hours');
+  return db.users.find(id);
+}
+
+// In a Server Action — read your writes
+await db.users.update(id, data);
+updateTag(`user:${id}`);</code></pre>
+      </div>
+      <div class="tip"><span class="tag">v16</span>Default behavior changed: dynamic code now runs at request time. Caching is something <em>you</em> turn on, not something the framework guesses.</div>
+      <div class="footer"><span>Data · Cache Components</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 15 — Route Handlers
+         ============================================================ -->
+    <section class="slide is-light" data-section="Data · Route Handlers">
+      <div class="kicker">04 · Components &amp; Data</div>
+      <h2 class="title">Route Handlers — your API routes</h2>
+      <p class="lede">Need a JSON endpoint, a webhook, or a public API? Drop a <code>route.ts</code> file anywhere in <code>app/</code> and export functions named after HTTP verbs.</p>
+      <div class="core-layout">
+<pre class="code"><code class="language-typescript">// app/api/posts/route.ts
+import { NextResponse } from 'next/server';
+
+export async function GET() {
+  const posts = await db.posts.findAll();
+  return NextResponse.json(posts);
+}
+
+export async function POST(req: Request) {
+  const body = await req.json();
+  const post = await db.posts.create(body);
+  return NextResponse.json(post, { status: 201 });
+}</code></pre>
+        <div>
+          <h3 style="font-family: var(--font-display); font-weight: 700; margin: 0 0 12px; font-size: 14px;">Use Route Handlers for</h3>
+          <ul class="check-list">
+            <li>Webhooks &amp; third-party callbacks</li>
+            <li>Public APIs consumed by external clients</li>
+            <li>OAuth callbacks &amp; auth flows</li>
+            <li>File uploads, downloads, streaming</li>
+            <li>Anything that's not a page</li>
+          </ul>
+          <div class="tip" style="margin-top: 14px;"><span class="tag">TIP</span>For <em>internal</em> mutations from your own UI, prefer <strong>Server Actions</strong> over building a route.</div>
+        </div>
+      </div>
+      <div class="footer"><span>Data · Route Handlers</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 16 — Loading, Error, Streaming
+         ============================================================ -->
+    <section class="slide is-light" data-section="Data · Streaming">
+      <div class="kicker">04 · Components &amp; Data</div>
+      <h2 class="title">Loading, errors &amp; streaming</h2>
+      <div class="two-card">
+        <div class="card card-top">
+          <div class="card-head">
+            <span class="badge badge-lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4v6l4 2"/></svg></span>
+            <h3>loading.tsx &amp; Suspense</h3>
+          </div>
+          <p class="desc">A <code>loading.tsx</code> at any segment becomes the Suspense fallback. Wrap slow children in <code>&lt;Suspense&gt;</code> to stream them in piece by piece.</p>
+<pre class="code"><code class="language-typescript">// app/dashboard/loading.tsx
+export default function Loading() {
+  return &lt;Skeleton /&gt;;
+}
+
+// In a page — stream a slow widget
+&lt;Suspense fallback={&lt;Spinner /&gt;}&gt;
+  &lt;SlowChart /&gt;
+&lt;/Suspense&gt;</code></pre>
+        </div>
+        <div class="card card-top">
+          <div class="card-head">
+            <span class="badge badge-lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 1 21h22L12 2Zm0 6 7 12H5l7-12Zm-1 4v3h2v-3h-2Zm0 4v2h2v-2h-2Z"/></svg></span>
+            <h3>error.tsx</h3>
+          </div>
+          <p class="desc">An <code>error.tsx</code> isolates failures to its segment — the rest of the app keeps working. It must be a Client Component.</p>
+<pre class="code"><code class="language-typescript">'use client';
+
+export default function Error({
+  error,
+  reset,
+}: {
+  error: Error;
+  reset: () =&gt; void;
+}) {
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Something went wrong&lt;/h2&gt;
+      &lt;button onClick={reset}&gt;Try again&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+        </div>
+      </div>
+      <div class="footer"><span>Data · Streaming</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 17 — Server Actions
+         ============================================================ -->
+    <section class="slide is-light" data-section="Real-World · Server Actions">
+      <div class="kicker">05 · Real-World Apps</div>
+      <h2 class="title">Server Actions &amp; Forms</h2>
+      <p class="lede">Server Actions are async functions marked with <code>"use server"</code>. Call them from a form or button, and Next.js handles the round-trip — no manual API route needed.</p>
+      <div class="grid grid-2" style="margin-top: 16px;">
+<pre class="code"><code class="language-typescript">// app/todos/actions.ts
+'use server';
+
+import { revalidatePath } from 'next/cache';
+
+export async function createTodo(formData: FormData) {
+  const title = formData.get('title') as string;
+  await db.todos.create({ title });
+  revalidatePath('/todos');
+}</code></pre>
+<pre class="code"><code class="language-typescript">// app/todos/page.tsx
+import { createTodo } from './actions';
+
+export default function Todos() {
+  return (
+    &lt;form action={createTodo}&gt;
+      &lt;input name="title" required /&gt;
+      &lt;button type="submit"&gt;Add&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+      </div>
+      <p style="margin-top: 12px; font-size: 13px;"><span style="color: var(--pop); font-weight: 700; letter-spacing: .15em; margin-right: 6px;">PRO TIP</span>Use <code>useActionState</code> on the client to get pending state, errors, and optimistic UI for free.</p>
+      <div class="footer"><span>Real-World · Server Actions</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 18 — Authentication
+         ============================================================ -->
+    <section class="slide is-light" data-section="Real-World · Authentication">
+      <div class="kicker">05 · Real-World Apps</div>
+      <h2 class="title">Authentication patterns</h2>
+      <p class="lede">Next.js doesn't ship its own auth library. Pick a stack and use cookies, sessions, or JWTs in Server Components and Server Actions. <strong>Auth.js</strong> (formerly NextAuth) and <strong>Clerk</strong> are the most common choices.</p>
+      <div class="auth-steps">
+        <div class="step">
+          <span class="num">1</span>
+          <div><strong>Sign in</strong><span>Server Action verifies credentials &amp; sets a cookie</span></div>
+        </div>
+        <div class="step">
+          <span class="num">2</span>
+          <div><strong>Read in components</strong><span>Read the session in any Server Component</span></div>
+        </div>
+        <div class="step">
+          <span class="num">3</span>
+          <div><strong>Protect routes</strong><span>Check the session in <code>proxy.ts</code> or in layouts</span></div>
+        </div>
+      </div>
+<pre class="code" style="margin-top:14px;"><code class="language-typescript">// app/layout.tsx — protect a section by reading session
+import { redirect } from 'next/navigation';
+import { getSession } from '@/lib/auth';
+
+export default async function DashLayout({ children }) {
+  const session = await getSession();
+  if (!session) redirect('/login');
+  return &lt;div&gt;{children}&lt;/div&gt;;
+}</code></pre>
+      <div class="footer"><span>Real-World · Authentication</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 19 — Metadata, Images, Fonts, Styling
+         ============================================================ -->
+    <section class="slide is-light" data-section="Real-World · The Essentials">
+      <div class="kicker">05 · Real-World Apps</div>
+      <h2 class="title">Metadata, images, fonts &amp; styling</h2>
+      <p class="lede">Next.js bakes in solutions for the things every web app needs. Use the built-ins — they're already optimized.</p>
+      <div class="adv-grid">
+        <div class="card card-bar">
+          <div class="head"><span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v4H3V4Zm0 6h12v10H3V10Zm14 0h4v4h-4v-4Zm0 6h4v4h-4v-4Z"/></svg></span><h3>Metadata API</h3></div>
+          <p>Export <code>metadata</code> or <code>generateMetadata</code> for type-safe titles, OG tags, and favicons.</p>
+          <div class="pkg">export const metadata = &#123; title &#125;</div>
+        </div>
+        <div class="card card-bar">
+          <div class="head"><span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v16H3V4Zm2 2v12h14V6H5Zm3 7 3-4 2 2.5L15 8l4 6H5l3-1Z"/></svg></span><h3>next/image</h3></div>
+          <p>Auto-resize, lazy-load, modern formats, layout-shift prevention — all from one component.</p>
+          <div class="pkg">import Image from 'next/image'</div>
+        </div>
+        <div class="card card-bar">
+          <div class="head"><span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h14v3H5V4Zm0 6h14v3H5v-3Zm0 6h10v3H5v-3Z"/></svg></span><h3>next/font</h3></div>
+          <p>Self-hosted Google Fonts &amp; local fonts with zero layout shift, no external requests.</p>
+          <div class="pkg">import { Geist } from 'next/font/google'</div>
+        </div>
+        <div class="card card-bar">
+          <div class="head"><span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 6l8 4 8-4-8-4Zm-8 8 8 4 8-4M4 14l8 4 8-4"/></svg></span><h3>Tailwind &amp; CSS</h3></div>
+          <p>Tailwind v4 ships in the default template. CSS Modules, plain CSS, and any CSS-in-JS work too.</p>
+          <div class="pkg">tailwind.config.ts</div>
+        </div>
+        <div class="card card-bar">
+          <div class="head"><span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v12H3V6Zm2 2v8h14V8H5Zm2 2h2v4H7v-4Zm4 0h2v4h-2v-4Zm4 0h2v4h-2v-4Z"/></svg></span><h3>Environment vars</h3></div>
+          <p><code>.env.local</code> for secrets. Prefix with <code>NEXT_PUBLIC_</code> to expose to the browser.</p>
+          <div class="pkg">process.env.DATABASE_URL</div>
+        </div>
+        <div class="card card-bar">
+          <div class="head"><span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2Z"/></svg></span><h3>SEO &amp; sitemaps</h3></div>
+          <p>Generate <code>sitemap.xml</code>, <code>robots.txt</code>, and OG images straight from your code.</p>
+          <div class="pkg">app/sitemap.ts</div>
+        </div>
+      </div>
+      <div class="footer"><span>Real-World · The Essentials</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 20 — Middleware → proxy.ts (Next 16)
+         ============================================================ -->
+    <section class="slide is-light" data-section="Real-World · Proxy">
+      <div class="kicker">05 · Real-World Apps</div>
+      <h2 class="title">Edge logic with <code>proxy.ts</code></h2>
+      <p class="lede">A single <code>proxy.ts</code> at the project root runs <em>before</em> every matching request. Use it for auth gates, A/B testing, redirects, and rewrites.</p>
+      <div class="core-layout">
+<pre class="code"><code class="language-typescript">// proxy.ts
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+export default function proxy(req: NextRequest) {
+  const session = req.cookies.get('session');
+  const isAuthRoute = req.nextUrl.pathname
+    .startsWith('/dashboard');
+
+  if (isAuthRoute &amp;&amp; !session) {
+    return NextResponse.redirect(
+      new URL('/login', req.url)
+    );
+  }
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ['/dashboard/:path*'],
+};</code></pre>
+        <div>
+          <h3 style="font-family: var(--font-display); font-weight: 700; margin: 0 0 12px; font-size: 14px;">Common use cases</h3>
+          <ul class="check-list">
+            <li>Auth gates &amp; session checks</li>
+            <li>Geolocation &amp; locale routing</li>
+            <li>A/B tests &amp; feature flags</li>
+            <li>Bot detection, rate limiting</li>
+            <li>URL rewrites &amp; redirects</li>
+          </ul>
+          <div class="tip" style="margin-top: 14px;"><span class="tag">v16</span>The old <code>middleware.ts</code> name still works but is deprecated. Rename it to <code>proxy.ts</code>.</div>
+        </div>
+      </div>
+      <div class="footer"><span>Real-World · Proxy</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 21 — Deployment
+         ============================================================ -->
+    <section class="slide is-light" data-section="Going Further · Deployment">
+      <div class="kicker">06 · Going Further</div>
+      <h2 class="title">Deployment &amp; production readiness</h2>
+      <p class="lede">Vercel is the zero-config home for Next.js — but the framework runs anywhere Node.js does, plus Cloudflare and Docker.</p>
+      <div class="core-layout">
+        <div>
+          <h3 style="font-family: var(--font-display); font-weight: 700; margin: 0 0 10px; font-size: 14px;">Production checklist</h3>
+          <ul class="check-list">
+            <li>Run <code>npm run build</code> — catch type &amp; build errors early</li>
+            <li>Set environment variables in your host</li>
+            <li>Enable analytics &amp; speed insights</li>
+            <li>Configure <code>images.remotePatterns</code> for external images</li>
+            <li>Add a <code>robots.ts</code> &amp; <code>sitemap.ts</code></li>
+            <li>Set up error tracking (Sentry, OpenTelemetry)</li>
+            <li>Test the production build locally with <code>npm start</code></li>
+          </ul>
+        </div>
+<pre class="code"><code class="language-dockerfile"># Dockerfile — for any container host
+FROM node:20-alpine AS deps
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+
+FROM node:20-alpine AS build
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npm run build
+
+FROM node:20-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/.next/static ./.next/static
+EXPOSE 3000
+CMD ["node", "server.js"]</code></pre>
+      </div>
+      <div class="footer"><span>Going Further · Deployment</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 22 — Best Practices
+         ============================================================ -->
+    <section class="slide is-light" data-section="Going Further · Best Practices">
+      <div class="kicker">06 · Going Further</div>
+      <h2 class="title">Best practices that age well</h2>
+      <div class="bp-grid">
+        <div class="card">
+          <span class="badge badge-lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v6H3V4Zm0 10h18v6H3v-6Z"/></svg></span>
+          <div><h3>Server-first by default</h3><p>Keep most components as Server Components. Add <code>"use client"</code> only where you actually need interactivity.</p></div>
+        </div>
+        <div class="card">
+          <span class="badge badge-lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2 3 14h7v8l8-12h-7V2Z"/></svg></span>
+          <div><h3>Push client islands down</h3><p>A leaf component can be a Client Component while its parent stays on the server. Smaller bundles win.</p></div>
+        </div>
+        <div class="card">
+          <span class="badge badge-lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 1 7l11 5 9-4.1V14h2V7L12 2Z"/></svg></span>
+          <div><h3>Stream slow stuff</h3><p>Wrap slow data in <code>&lt;Suspense&gt;</code> so the rest of the page renders immediately.</p></div>
+        </div>
+        <div class="card">
+          <span class="badge badge-lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v6H3V4Zm0 10h6v6H3v-6Zm10 0h8v6h-8v-6Z"/></svg></span>
+          <div><h3>Cache deliberately</h3><p>Caching is opt-in for a reason. Add <code>"use cache"</code> where it helps; leave dynamic by default.</p></div>
+        </div>
+        <div class="card">
+          <span class="badge badge-lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/></svg></span>
+          <div><h3>Type your routes</h3><p>Enable typed routes in <code>next.config.ts</code> to catch broken links at compile time.</p></div>
+        </div>
+        <div class="card">
+          <span class="badge badge-lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v6h-2V7Zm0 8h2v2h-2v-2Z"/></svg></span>
+          <div><h3>Validate Server Action input</h3><p>Server Actions are public endpoints. Validate <code>FormData</code> with Zod or Valibot before touching your DB.</p></div>
+        </div>
+      </div>
+      <div class="footer"><span>Going Further · Best Practices</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 23 — Roadmap
+         ============================================================ -->
+    <section class="slide is-light" data-section="Going Further · Roadmap">
+      <div class="kicker">06 · Going Further</div>
+      <h2 class="title">A four-week learning roadmap</h2>
+      <div class="roadmap">
+        <div class="week">
+          <div class="week-head">
+            <div class="week-tag">WEEK 1</div>
+            <div class="week-title">Foundations</div>
+            <div class="week-bar"></div>
+          </div>
+          <div class="week-body">
+            <ul class="check-list">
+              <li>Scaffold an app, explore the structure</li>
+              <li>Build pages, layouts, dynamic routes</li>
+              <li>Ship a tiny static blog or portfolio</li>
+            </ul>
+          </div>
+        </div>
+        <div class="week">
+          <div class="week-head">
+            <div class="week-tag">WEEK 2</div>
+            <div class="week-title">Data &amp; Components</div>
+            <div class="week-bar"></div>
+          </div>
+          <div class="week-body">
+            <ul class="check-list">
+              <li>Server vs Client Components</li>
+              <li>Fetch data, stream with Suspense</li>
+              <li>Add error &amp; loading states</li>
+            </ul>
+          </div>
+        </div>
+        <div class="week">
+          <div class="week-head">
+            <div class="week-tag">WEEK 3</div>
+            <div class="week-title">Full-stack</div>
+            <div class="week-bar"></div>
+          </div>
+          <div class="week-body">
+            <ul class="check-list">
+              <li>Server Actions &amp; forms</li>
+              <li>Add a database, auth, real session</li>
+              <li>Cache Components &amp; revalidation</li>
+            </ul>
+          </div>
+        </div>
+        <div class="week">
+          <div class="week-head">
+            <div class="week-tag">WEEK 4</div>
+            <div class="week-title">Production</div>
+            <div class="week-bar"></div>
+          </div>
+          <div class="week-body">
+            <ul class="check-list">
+              <li>Metadata, images, fonts, SEO</li>
+              <li>Deploy, monitor, measure Web Vitals</li>
+              <li>Ship a real project end-to-end</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Going Further · Roadmap</span><span data-counter></span></div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 24 — Resources & Thank You
+         ============================================================ -->
+    <section class="slide is-dark" data-section="Resources">
+      <div class="kicker">You're ready to build</div>
+      <h1 class="title" style="font-size: clamp(36px, 5cqi, 64px);">Now go ship something.</h1>
+      <p class="lede" style="font-style: italic;">The best way to learn Next.js is to build with it. Pick something small. Ship it this weekend.</p>
+      <div class="resources">
+        <div class="label">ESSENTIAL RESOURCES</div>
+        <div class="row" style="margin-top: 8px;">
+          <span class="arrow">→</span>
+          <strong>Official docs</strong>
+          <span><a href="https://nextjs.org/docs" style="color: #93c5fd; text-decoration: none;">nextjs.org/docs</a> — the canonical reference, very approachable</span>
+        </div>
+        <div class="row">
+          <span class="arrow">→</span>
+          <strong>Learn Next.js</strong>
+          <span><a href="https://nextjs.org/learn" style="color: #93c5fd; text-decoration: none;">nextjs.org/learn</a> — guided course, build a full app step by step</span>
+        </div>
+        <div class="row">
+          <span class="arrow">→</span>
+          <strong>GitHub</strong>
+          <span><a href="https://github.com/vercel/next.js" style="color: #93c5fd; text-decoration: none;">github.com/vercel/next.js</a> — source, examples, releases</span>
+        </div>
+        <div class="row">
+          <span class="arrow">→</span>
+          <strong>Discord community</strong>
+          <span><a href="https://nextjs.org/discord" style="color: #93c5fd; text-decoration: none;">nextjs.org/discord</a> — active help &amp; great vibes</span>
+        </div>
+      </div>
+      <div class="thanks">Thank you — happy shipping!</div>
+      <div class="red-bottom-bar"></div>
+    </section>
+
+
+  </div>
+</div>
+
+<!-- Bottom navigation chrome -->
+<div class="chrome bottom-bar" role="navigation" aria-label="Slide controls">
+  <button class="btn" id="prev-btn" aria-label="Previous slide">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.4 18 9.4 12l6-6 1.4 1.4L12.2 12l4.6 4.6L15.4 18Z"/></svg>
+  </button>
+  <span class="counter" id="counter">1 / 24</span>
+  <button class="btn" id="next-btn" aria-label="Next slide">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="m8.6 18-1.4-1.4 4.6-4.6-4.6-4.6L8.6 6l6 6-6 6Z"/></svg>
+  </button>
+  <button class="btn" id="full-btn" aria-label="Toggle fullscreen">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h7v2H5v5H3V3Zm18 0v7h-2V5h-5V3h7ZM3 21v-7h2v5h5v2H3Zm18 0h-7v-2h5v-5h2v7Z"/></svg>
+  </button>
+</div>
+
+<script>
+(function () {
+  // Global error guard — keep the deck working even if something below throws
+  window.addEventListener('error', function (e) {
+    // Swallow noisy errors so they don't kill UI; we'll still log to console.
+    try { console.warn('Deck error:', e.message); } catch (_) {}
+  });
+
+  // viewport-height fix for mobile
+  const setVH = () => {
+    try {
+      document.documentElement.style.setProperty('--vh', (window.innerHeight * 0.01) + 'px');
+    } catch (_) {}
+  };
+  setVH();
+  window.addEventListener('resize', setVH);
+
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const counter = document.getElementById('counter');
+  const progressBar = document.getElementById('progress-bar');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const fullBtn = document.getElementById('full-btn');
+  const helpBtn = document.getElementById('help-btn');
+  const helpPanel = document.getElementById('help-panel');
+
+  let index = 0;
+
+  function go(i) {
+    index = Math.max(0, Math.min(total - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('is-active', k === index));
+    if (counter) counter.textContent = (index + 1) + ' / ' + total;
+    if (progressBar) progressBar.style.width = ((index + 1) / total * 100) + '%';
+
+    const c = slides[index] && slides[index].querySelector('[data-counter]');
+    if (c) c.textContent = (index + 1) + ' / ' + total;
+
+    // Sync URL hash (some webviews block history.replaceState on file://; ignore failures)
+    try {
+      const newHash = '#' + (index + 1);
+      if (location.hash !== newHash && window.history && history.replaceState) {
+        history.replaceState(null, '', newHash);
+      }
+    } catch (_) { /* ignore — navigation must still work */ }
+  }
+
+  function next() { go(index + 1); }
+  function prev() { go(index - 1); }
+
+  function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    } catch (_) {}
+  }
+
+  // Attach handlers FIRST so navigation always works even if first render throws.
+  if (prevBtn) prevBtn.addEventListener('click', prev);
+  if (nextBtn) nextBtn.addEventListener('click', next);
+  if (fullBtn) fullBtn.addEventListener('click', toggleFullscreen);
+
+  // Delegated click handler for any element with data-jump="N" — jumps to slide N.
+  // Uses go() directly so it works in webviews where hash navigation is restricted.
+  document.addEventListener('click', (e) => {
+    const target = e.target.closest('[data-jump]');
+    if (!target) return;
+    const n = parseInt(target.getAttribute('data-jump'), 10);
+    if (Number.isFinite(n) && n >= 1 && n <= total) {
+      e.preventDefault();
+      go(n - 1);
+    }
+  });
+
+  // Keyboard support for [data-jump] elements that use role="button"
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const target = e.target.closest && e.target.closest('[data-jump][role="button"]');
+    if (!target) return;
+    const n = parseInt(target.getAttribute('data-jump'), 10);
+    if (Number.isFinite(n) && n >= 1 && n <= total) {
+      e.preventDefault();
+      go(n - 1);
+    }
+  });
+
+  if (helpBtn && helpPanel) {
+    helpBtn.addEventListener('click', () => helpPanel.classList.toggle('is-open'));
+    helpPanel.addEventListener('click', (e) => {
+      if (e.target === helpPanel) helpPanel.classList.remove('is-open');
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (helpPanel && helpPanel.classList.contains('is-open') && (e.key === 'Escape' || e.key === '?')) {
+      helpPanel.classList.remove('is-open');
+      return;
+    }
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    switch (e.key) {
+      case 'ArrowRight':
+      case ' ':
+      case 'PageDown':
+      case 'n':
+      case 'N':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft':
+      case 'Backspace':
+      case 'PageUp':
+      case 'p':
+      case 'P':
+        e.preventDefault(); prev(); break;
+      case 'Home':
+        e.preventDefault(); go(0); break;
+      case 'End':
+        e.preventDefault(); go(total - 1); break;
+      case 'f':
+      case 'F':
+        e.preventDefault(); toggleFullscreen(); break;
+      case '?':
+        e.preventDefault();
+        if (helpPanel) helpPanel.classList.toggle('is-open');
+        break;
+    }
+  });
+
+  // Touch swipe
+  let tx = 0, ty = 0;
+  document.addEventListener('touchstart', (e) => {
+    if (!e.touches[0]) return;
+    tx = e.touches[0].clientX;
+    ty = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!e.changedTouches[0]) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    const dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) next(); else prev();
+    }
+  }, { passive: true });
+
+  // hash change (e.g. user typing #5)
+  window.addEventListener('hashchange', () => {
+    try {
+      const m = parseInt(location.hash.replace('#', ''), 10);
+      if (Number.isFinite(m) && m >= 1 && m <= total) go(m - 1);
+    } catch (_) {}
+  });
+
+  // Initial render — wrap so any failure doesn't break already-attached handlers.
+  let startIndex = 0;
+  try {
+    const m = parseInt(location.hash.replace('#', ''), 10);
+    if (Number.isFinite(m) && m >= 1 && m <= total) startIndex = m - 1;
+  } catch (_) {}
+  try { go(startIndex); } catch (_) {
+    // even if go() throws, force minimum visible state
+    if (slides[0]) slides[0].classList.add('is-active');
+  }
+
+  // ===== Built-in syntax highlighter (TypeScript / Bash / Dockerfile) =====
+  // No external dependencies — works offline / on locked-down networks.
+  try {
+    const escapeHtml = (s) => s
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const langs = {
+      typescript: {
+        patterns: [
+          { re: /\/\*[\s\S]*?\*\//g, cls: 'tok-com' },
+          { re: /\/\/[^\n]*/g, cls: 'tok-com' },
+          { re: /`(?:\\[\s\S]|\$\{[^}]*\}|[^`\\])*`/g, cls: 'tok-str' },
+          { re: /'(?:\\[\s\S]|[^'\\])*'/g, cls: 'tok-str' },
+          { re: /"(?:\\[\s\S]|[^"\\])*"/g, cls: 'tok-str' },
+          { re: /@[A-Za-z_][\w]*/g, cls: 'tok-dec' },
+          { re: /\b\d+(?:\.\d+)?\b/g, cls: 'tok-num' },
+          { re: /\b(?:true|false|null|undefined)\b/g, cls: 'tok-bool' },
+          { re: /\b(?:abstract|any|as|async|await|boolean|break|case|catch|class|const|constructor|continue|declare|default|delete|do|else|enum|export|extends|finally|for|from|function|get|if|implements|import|in|instanceof|interface|is|let|module|namespace|new|number|of|private|protected|public|readonly|return|set|static|string|super|switch|this|throw|try|type|typeof|var|void|while|yield)\b/g, cls: 'tok-kw' },
+          { re: /\b(?:NestFactory|Module|Controller|Injectable|Get|Post|Put|Delete|Patch|Param|Query|Body|Headers|HttpCode|UseGuards|UseInterceptors|UsePipes|UseFilters|Catch|Req|Res|Next|console|Date|Promise|Array|Object)\b/g, cls: 'tok-builtin' },
+        ],
+      },
+      bash: {
+        patterns: [
+          { re: /#[^\n]*/g, cls: 'tok-com' },
+          { re: /'(?:\\[\s\S]|[^'\\])*'/g, cls: 'tok-str' },
+          { re: /"(?:\\[\s\S]|[^"\\])*"/g, cls: 'tok-str' },
+          { re: /^\s*\$\s/gm, cls: 'tok-dec' },
+          { re: /\b(?:npm|node|nest|cd|ls|cp|mv|rm|mkdir|echo|export|set|cat|grep|sudo|apt|yarn|pnpm|git|docker|curl|wget)\b/g, cls: 'tok-kw' },
+          { re: /\s-{1,2}[A-Za-z][\w-]*/g, cls: 'tok-builtin' },
+        ],
+      },
+      dockerfile: {
+        patterns: [
+          { re: /#[^\n]*/g, cls: 'tok-com' },
+          { re: /'(?:\\[\s\S]|[^'\\])*'/g, cls: 'tok-str' },
+          { re: /"(?:\\[\s\S]|[^"\\])*"/g, cls: 'tok-str' },
+          { re: /^\s*(?:FROM|RUN|CMD|ENTRYPOINT|COPY|ADD|WORKDIR|EXPOSE|ENV|ARG|LABEL|VOLUME|USER|HEALTHCHECK|ONBUILD|STOPSIGNAL|SHELL|MAINTAINER)\b/gm, cls: 'tok-kw' },
+          { re: /\b(?:AS)\b/g, cls: 'tok-kw' },
+          { re: /\b\d+\b/g, cls: 'tok-num' },
+        ],
+      },
+    };
+
+    function highlight(code, langName) {
+      const lang = langs[langName];
+      if (!lang) return escapeHtml(code);
+      const ranges = [];
+      for (let p = 0; p < lang.patterns.length; p++) {
+        const re = lang.patterns[p].re;
+        const cls = lang.patterns[p].cls;
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(code)) !== null) {
+          const start = m.index;
+          const end = start + m[0].length;
+          if (m[0].length === 0) { re.lastIndex++; continue; }
+          let overlap = false;
+          for (let r = 0; r < ranges.length; r++) {
+            if (start < ranges[r].end && end > ranges[r].start) { overlap = true; break; }
+          }
+          if (!overlap) ranges.push({ start: start, end: end, cls: cls });
+        }
+      }
+      ranges.sort((a, b) => a.start - b.start);
+      let out = '';
+      let cursor = 0;
+      for (let i = 0; i < ranges.length; i++) {
+        const r = ranges[i];
+        if (cursor < r.start) out += escapeHtml(code.slice(cursor, r.start));
+        out += '<span class="' + r.cls + '">' + escapeHtml(code.slice(r.start, r.end)) + '</span>';
+        cursor = r.end;
+      }
+      if (cursor < code.length) out += escapeHtml(code.slice(cursor));
+      return out;
+    }
+
+    function detectLang(codeEl) {
+      const cls = (codeEl.className || '').match(/language-(\w+)/);
+      if (cls) return cls[1];
+      const t = codeEl.textContent;
+      if (/^\s*FROM\s+/m.test(t)) return 'dockerfile';
+      if (/^\s*\$/m.test(t) || /^\s*npm\s/m.test(t)) return 'bash';
+      return 'typescript';
+    }
+
+    document.querySelectorAll('pre.code code').forEach((el) => {
+      try {
+        const lang = detectLang(el);
+        el.innerHTML = highlight(el.textContent, lang);
+      } catch (_) { /* leave code unhighlighted on failure */ }
+    });
+  } catch (_) { /* highlighter optional — never breaks navigation */ }
+})();
+</script>
+</body>
+</html>
